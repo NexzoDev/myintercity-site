@@ -107,6 +107,12 @@ never animates for users who asked it not to.
   in `location.origin` when the origin differs (dev server, preview, staging). It is a no-op in
   production because the rendered value already matches.
 - `sf_extra` is an off-screen honeypot; leave it alone.
+- `BLOCKED_NAMES` (currently "Robertunake") marks a submission as spam instead of rejecting it:
+  the script fills the honeypot, so SilentForms holds it — normal success response, no email,
+  entry in the dashboard's Spam view — and the sender cannot tell it was filtered. Names are
+  compared after stripping accents, spacing, punctuation and lookalike digits, so "R0bert Unake"
+  matches too. It only sees submissions that run the page's scripts; a direct POST bypasses it,
+  and the dashboard CAPTCHA is the lever for that.
 - Gotcha: if "Allowed domains" is ever switched on for the key in the SilentForms dashboard,
   submissions from `localhost` are rejected with `403` — that check reads the request's `Origin`
   header, not the redirect target.

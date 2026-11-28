@@ -221,6 +221,64 @@ const contactDetails = [
         // Leave the rendered value alone if it is not parseable.
       }
     }
+
+    /* Targeted spam ("Robertunake" arriving from many addresses in many
+       languages). A rejected post would tell the sender the address is
+       filtered, so nothing is rejected: the submission is posted unchanged and
+       only the sf_extra honeypot is filled in. SilentForms holds any submission
+       whose honeypot has a value as spam — the sender gets the normal success
+       redirect and no email is sent, while the entry still appears in the
+       form's Spam view.
+
+       This runs in the page, so it only sees submissions that execute scripts. A
+       direct POST to SilentForms bypasses it entirely; the CAPTCHA setting in the
+       dashboard is the thing that catches those. Add more names here as the
+       campaign rotates. Note that an exception in this listener does not cancel
+       the submit, so a bug fails open (spam gets through) rather than blocking a
+       real enquirer. */
+    const BLOCKED_NAMES = ["robertunake"];
+
+    /* Characters the campaign might substitute for letters. */
+    const LOOKALIKES = new Map([
+      ["0", "o"],
+      ["1", "i"],
+      ["3", "e"],
+      ["4", "a"],
+      ["5", "s"],
+      ["7", "t"],
+      ["@", "a"],
+      ["$", "s"],
+      ["!", "i"],
+    ]);
+
+    const contactForm = document.getElementById("contact-form");
+    if (contactForm instanceof HTMLFormElement) {
+      contactForm.addEventListener("submit", () => {
+        const nameField = contactForm.elements.namedItem("name");
+        const honeypot = document.getElementById("sf_extra");
+        if (
+          !(nameField instanceof HTMLInputElement) ||
+          !(honeypot instanceof HTMLInputElement)
+        ) {
+          return;
+        }
+
+        /* Lowercase, drop accents, fold the digits and symbols that stand in for
+           letters, then keep letters only. "R0bert Unake", "ROBERTUNAKE" and
+           "Robert-Unake" all reduce to "robertunake", so spacing and leetspeak
+           do not slip past a plain string comparison. */
+        const flatName = nameField.value
+          .normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[013457@$!]/g, (char) => LOOKALIKES.get(char) ?? char)
+          .replace(/[^a-z]/g, "");
+
+        if (BLOCKED_NAMES.some((blocked) => flatName.includes(blocked))) {
+          honeypot.value = "1";
+        }
+      });
+    }
   </script>
 </BaseLayout>
 
