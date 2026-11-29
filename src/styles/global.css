@@ -946,6 +946,13 @@ strong {
   width: 100%;
 }
 
+/* Turnstile widget: flexible width fills the card between the message field and
+   Send. The margin matches the .field rhythm so the button does not sit flush
+   against the widget's iframe. */
+.contact-card .cf-turnstile {
+  margin-bottom: 10px;
+}
+
 /* Visually hidden honeypot — bots fill it in, humans never see it */
 .honeypot {
   position: absolute !important;

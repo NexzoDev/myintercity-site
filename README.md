@@ -98,7 +98,14 @@ never animates for users who asked it not to.
 
 ### Contact form
 
-- Plain HTML POST to `https://silentforms.com/api/submit`; submitting needs no JavaScript.
+- Plain HTML POST to `https://silentforms.com/api/submit`. Submitting now needs JavaScript,
+  because of Turnstile (below): without it the browser posts no token and SilentForms refuses the
+  submission with a 400.
+- Turnstile guards the form. `turnstileSiteKey` in `contact.astro` is the **public** site key; the
+  secret is saved in the SilentForms dashboard (form → Spam protection → Cloudflare Turnstile) and
+  never reaches this repo. The widget must stay inside the `<form>` or its `cf-turnstile-response`
+  token never joins the submission. Order matters when rotating keys: deploy the widget, then save
+  the secret — once CAPTCHA is on, every submission without a valid token is refused.
 - `silentFormsKey` in `contact.astro` is a **public form token** — it can only deliver to the
   inbox it was issued for. It is committed deliberately: a static build would inline it into the
   HTML even if it came from an environment variable.

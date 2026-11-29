@@ -12,6 +12,12 @@ const silentFormsKey =
   "52e63f97efe71c9badb6aabbddc63deffabe3a2472346803e9bf8bae4a7c5aee";
 const silentFormsEndpoint = "https://silentforms.com/api/submit";
 
+/* Cloudflare Turnstile site key (https://developers.cloudflare.com/turnstile).
+   Public, for the same reason as the SilentForms key above: it only names the
+   widget. The secret that validates its tokens is stored in the SilentForms
+   dashboard (form → Spam protection → Cloudflare Turnstile), never here. */
+const turnstileSiteKey = "0x4AAAAAAGX_FnpwZai2F1R7";
+
 const siteUrl = Astro.site ?? new URL("https://www.myintercity.com");
 
 /* After a successful POST, SilentForms sends the visitor to this page instead of
@@ -153,6 +159,22 @@ const contactDetails = [
             name="message"
             maxlength="5000"
             required></textarea>
+
+          {/* Turnstile. The script and the widget must sit inside the form: the
+              widget injects its cf-turnstile-response token field into the form it
+              is in, and outside it the token never joins the submission. is:inline
+              stops Astro from trying to bundle a third-party URL. */}
+          <script
+            is:inline
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+            async
+            defer></script>
+          <div
+            class="cf-turnstile"
+            data-sitekey={turnstileSiteKey}
+            data-size="flexible"
+            data-theme="light">
+          </div>
 
           <input class="btn" type="submit" value="Send Email" />
 
